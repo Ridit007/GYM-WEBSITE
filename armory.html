@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ARMORY — TEMPLE OF IRON</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FF0000;
+  --muted: #666666;
+  --border: #FFFFFF;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.1s;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+.nav-links a.active { border-bottom-color: var(--accent); }
+
+/* GLITCH EFFECT */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--accent);
+  animation: glitch-1 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+  color: #00ffff;
+  animation: glitch-2 3s infinite linear alternate-reverse;
+}
+@keyframes glitch-1 {
+  0%, 92% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  93% { clip-path: inset(20% 0 40% 0); transform: translate(-6px, 2px); }
+  95% { clip-path: inset(60% 0 10% 0); transform: translate(6px, -1px); }
+  97% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%, 90% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  91% { clip-path: inset(40% 0 20% 0); transform: translate(4px, -2px); }
+  94% { clip-path: inset(5% 0 80% 0); transform: translate(-4px, 1px); }
+  96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, -1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+
+/* HEADER */
+.armory-header {
+  padding: 160px 40px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.armory-header h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.armory-header .red-line {
+  width: 200px;
+  height: 4px;
+  background: var(--accent);
+  margin: 32px 0;
+}
+
+.armory-header .subtitle {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* FILTERS */
+.filters {
+  padding: 0 40px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--fg);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.filter-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* MASONRY GRID */
+.masonry {
+  padding: 0 40px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+.masonry-item {
+  border: 2px solid var(--border);
+  margin: -1px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+.masonry-item.hidden {
+  display: none;
+}
+
+.item-image {
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: #111;
+  position: relative;
+  overflow: hidden;
+}
+
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.2);
+  transition: filter 0.3s, transform 0.3s;
+}
+
+.masonry-item:hover .item-image img {
+  filter: grayscale(0%) contrast(1.1);
+  transform: scale(1.05);
+}
+
+.item-body {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.item-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+
+.item-desc {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.item-price {
+  font-family: 'Anton', sans-serif;
+  font-size: 2rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.item-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.spec {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+
+.item-badge {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 6px 16px;
+  margin-top: auto;
+  width: fit-content;
+}
+
+.item-cta {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border: 2px solid var(--border);
+  padding: 10px 24px;
+  text-align: center;
+  transition: background 0.1s, color 0.1s;
+}
+
+.item-cta:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* FOOTER */
+.footer {
+  border-top: 2px solid var(--border);
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-copy {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-cta {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1024px) {
+  .masonry { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 0.6rem; }
+  .armory-header { padding: 120px 24px 60px; }
+  .filters { padding: 0 24px 40px; }
+  .masonry { grid-template-columns: 1fr; padding: 0 24px 60px; }
+  .footer { flex-direction: column; align-items: flex-start; padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">TEMPLE OF IRON</a>
+  <div class="nav-links">
+    <a href="index.html">HOME</a>
+    <a href="manifesto.html">MANIFESTO</a>
+    <a href="armory.html" class="active">ARMORY</a>
+    <a href="oath.html">OATH</a>
+    <a href="summons.html">SUMMONS</a>
+  </div>
+</nav>
+
+<header class="armory-header">
+  <h1 class="glitch" data-text="THE ARMORY">THE<br>ARMORY</h1>
+  <div class="red-line"></div>
+  <p class="subtitle">Every weapon has a purpose.</p>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" data-filter="all">ALL</button>
+  <button class="filter-btn" data-filter="cage">CAGE</button>
+  <button class="filter-btn" data-filter="cardio">CARDIO</button>
+  <button class="filter-btn" data-filter="iron">IRON</button>
+</div>
+
+<div class="masonry" id="masonry">
+
+  <div class="masonry-item" data-category="cage">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop" alt="Rogue Monster Rack 2.0 power rack in gym" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CAGE</div>
+      <div class="item-name">ROGUE MONSTER RACK 2.0</div>
+      <div class="item-desc">11-gauge steel. 1000lb capacity. The backbone of every serious strength program. Westside hole spacing throughout.</div>
+      <div class="item-price">$2,895</div>
+      <div class="item-specs">
+        <span class="spec">11-GAUGE STEEL</span>
+        <span class="spec">WESTSIDE HOLES</span>
+        <span class="spec">LIFETIME WARRANTY</span>
+      </div>
+      <div class="item-badge">KILLER</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="iron">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=800&h=600&fit=crop" alt="Eleiko IWF competition plates stacked on barbell" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">IRON</div>
+      <div class="item-name">ELEIKO IWF PLATES</div>
+      <div class="item-desc">IWF-certified bumper plates. Used in Olympic competitions worldwide. ±10g accuracy per plate. The gold standard for Olympic lifting.</div>
+      <div class="item-price">$1,895</div>
+      <div class="item-specs">
+        <span class="spec">IWF CERTIFIED</span>
+        <span class="spec">10 YEAR WARRANTY</span>
+        <span class="spec">±10G ACCURACY</span>
+      </div>
+      <div class="item-badge">COMPETITION</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cardio">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1519505907962-0a6cb0167c73?w=800&h=600&fit=crop" alt="Concept2 rowing machine in gym setting" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CARDIO</div>
+      <div class="item-name">CONCEPT2 ROWER</div>
+      <div class="item-desc">The gold standard for rowing ergometers. Air resistance flywheel with PM5 performance monitor. Used by CrossFit Games and Olympic teams.</div>
+      <div class="item-price">$990</div>
+      <div class="item-specs">
+        <span class="spec">AIR RESISTANCE</span>
+        <span class="spec">PM5 MONITOR</span>
+        <span class="spec">FOLDS FLAT</span>
+      </div>
+      <div class="item-badge">STAFF PICK</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cage">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&h=600&fit=crop" alt="REP PR-5000 power rack" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CAGE</div>
+      <div class="item-name">REP PR-5000</div>
+      <div class="item-desc">Commercial-grade power rack at home gym price. 3x3 steel construction with 500lb J-cups and 1000lb+ overall capacity.</div>
+      <div class="item-price">$1,299</div>
+      <div class="item-specs">
+        <span class="spec">3X3 STEEL</span>
+        <span class="spec">500LB J-CUPS</span>
+        <span class="spec">1000LB+ CAPACITY</span>
+      </div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cardio">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1576610616656-d3aa5d1f4534?w=800&h=600&fit=crop" alt="Wahoo Kickr smart bike trainer" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CARDIO</div>
+      <div class="item-name">WAHOO KICKR BIKE</div>
+      <div class="item-desc">Smart indoor bike with Zwift integration. Quiet belt drive with ANT+ and Bluetooth connectivity. Simulates grades up to 20%.</div>
+      <div class="item-price">$2,499</div>
+      <div class="item-specs">
+        <span class="spec">ZWIFT COMPATIBLE</span>
+        <span class="spec">ANT+ & BLUETOOTH</span>
+        <span class="spec">QUIET</span>
+      </div>
+      <div class="item-badge">SMART</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="iron">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1590487988256-9e0879b59ea3?w=800&h=600&fit=crop" alt="Rogue Ohio barbell close-up" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">IRON</div>
+      <div class="item-name">ROGUE OHIO BAR</div>
+      <div class="item-desc">The most versatile barbell in strength training. 190K PSI steel shaft with lifetime warranty. Competition spec knurling.</div>
+      <div class="item-price">$395</div>
+      <div class="item-specs">
+        <span class="spec">190K PSI STEEL</span>
+        <span class="spec">LIFETIME WARRANTY</span>
+        <span class="spec">COMPETITION SPEC</span>
+      </div>
+      <div class="item-badge">LEGEND</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cardio">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1576610888781-4e0e681483cd?w=800&h=600&fit=crop" alt="Assault AirRunner curved treadmill" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CARDIO</div>
+      <div class="item-name">ASSAULT AIRRUNNER</div>
+      <div class="item-desc">Non-motorized curved treadmill. Your pace drives the belt. Zero electricity, maximum effort. Preferred by MMA fighters and sprinters.</div>
+      <div class="item-price">$3,299</div>
+      <div class="item-specs">
+        <span class="spec">NON-MOTORIZED</span>
+        <span class="spec">CURVED BELT</span>
+        <span class="spec">ZERO ELECTRICITY</span>
+      </div>
+      <div class="item-badge">BRUTAL</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cage">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&h=600&fit=crop" alt="Titan lat pulldown machine" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CAGE</div>
+      <div class="item-name">TITAN LAT PULLDOWN</div>
+      <div class="item-desc">Commercial-grade lat pulldown with 200lb weight stack. Dual pulley system for smooth, consistent resistance through full range.</div>
+      <div class="item-price">$899</div>
+      <div class="item-specs">
+        <span class="spec">200LB STACK</span>
+        <span class="spec">DUAL PULLEY</span>
+        <span class="spec">COMMERCIAL GRADE</span>
+      </div>
+      <div class="item-badge">HEAVY</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="iron">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=800&h=600&fit=crop" alt="Rogue kettlebells set 16kg to 32kg" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">IRON</div>
+      <div class="item-name">ROGUE KETTLEBELLS</div>
+      <div class="item-desc">5-bell set from 16kg to 32kg. E-coat finish for superior grip. Single-cast construction with flat bottom for renegade rows.</div>
+      <div class="item-price">$599</div>
+      <div class="item-specs">
+        <span class="spec">5 KETTLEBELLS</span>
+        <span class="spec">E-COAT FINISH</span>
+        <span class="spec">16-32KG RANGE</span>
+      </div>
+      <div class="item-badge">SET</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cardio">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800&h=600&fit=crop" alt="Woodway 4Front slatted belt treadmill" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CARDIO</div>
+      <div class="item-name">WOODWAY 4FRONT</div>
+      <div class="item-desc">Slatted belt technology used by NFL and NBA teams. Medical-grade construction. Whisper-quiet motor. The treadmill that pro athletes train on.</div>
+      <div class="item-price">$9,500</div>
+      <div class="item-specs">
+        <span class="spec">SLATTED BELT</span>
+        <span class="spec">MEDICAL GRADE</span>
+        <span class="spec">WHISPER QUIET</span>
+      </div>
+      <div class="item-badge">PREMIUM</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="cage">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?w=800&h=600&fit=crop" alt="Sorinex Axis modular power rack" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">CAGE</div>
+      <div class="item-name">SORINEX AXIS RACK</div>
+      <div class="item-desc">Modular power rack system. Laser-cut hole spacing. Attach anything — band pegs, dip handles, landmine. The customizable beast.</div>
+      <div class="item-price">$3,499</div>
+      <div class="item-specs">
+        <span class="spec">MODULAR DESIGN</span>
+        <span class="spec">LASER-CUT HOLES</span>
+        <span class="spec">LIFETIME WARRANTY</span>
+      </div>
+      <div class="item-badge">MODULAR</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+  <div class="masonry-item" data-category="iron">
+    <div class="item-image"><img src="https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=800&h=600&fit=crop" alt="Rogue calibrated steel plates" loading="lazy"></div>
+    <div class="item-body">
+      <div class="item-tag">IRON</div>
+      <div class="item-name">ROGUE CALIBRATED PLATES</div>
+      <div class="item-desc">Steel calibrated plates with ±10g accuracy. IWF spec for competition. Thin profile fits more weight on the bar. The choice for meets.</div>
+      <div class="item-price">$799</div>
+      <div class="item-specs">
+        <span class="spec">±10G ACCURACY</span>
+        <span class="spec">STEEL CONSTRUCTION</span>
+        <span class="spec">IWF SPEC</span>
+      </div>
+      <div class="item-badge">PRECISION</div>
+      <a href="#" class="item-cta">VIEW DETAILS</a>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-brand">TEMPLE OF IRON</div>
+  <div class="footer-copy">2024 — ALL RIGHTS EARNED</div>
+  <a href="summons.html" class="footer-cta">SUMMON US →</a>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Header entrance
+gsap.from('.armory-header h1', {
+  y: 60,
+  opacity: 0,
+  duration: 1,
+  ease: 'power4.out',
+  delay: 0.2
+});
+
+gsap.from('.armory-header .red-line', {
+  scaleX: 0,
+  duration: 0.6,
+  ease: 'power2.out',
+  delay: 0.7,
+  transformOrigin: 'left center'
+});
+
+gsap.from('.armory-header .subtitle', {
+  y: 20,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out',
+  delay: 0.9
+});
+
+// Filter buttons
+gsap.from('.filter-btn', {
+  y: 20,
+  opacity: 0,
+  duration: 0.5,
+  stagger: 0.08,
+  ease: 'power3.out',
+  delay: 1
+});
+
+// Masonry items — staggered scroll reveal
+gsap.from('.masonry-item', {
+  scrollTrigger: {
+    trigger: '.masonry',
+    start: 'top 80%'
+  },
+  y: 60,
+  opacity: 0,
+  duration: 0.7,
+  stagger: {
+    each: 0.1,
+    grid: 'auto',
+    from: 'start'
+  },
+  ease: 'power3.out'
+});
+
+// Footer
+gsap.from('.footer', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%'
+  },
+  y: 40,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+
+// Filter logic
+(function() {
+  const filters = document.querySelectorAll('.filter-btn');
+  const items = document.querySelectorAll('.masonry-item');
+
+  filters.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filters.forEach(f => f.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.filter;
+      items.forEach(item => {
+        if (cat === 'all' || item.dataset.category === cat) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

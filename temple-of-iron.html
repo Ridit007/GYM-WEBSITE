@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPLE OF IRON</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FF0000;
+  --muted: #666666;
+  --border: #FFFFFF;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.1s;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 40px;
+  position: relative;
+}
+
+.hero-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(6rem, 18vw, 20rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+  letter-spacing: -0.05em;
+  transform: rotate(-3deg);
+  margin-bottom: 2rem;
+}
+
+.hero-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4rem;
+}
+
+.hero-accent {
+  width: 200px;
+  height: 3px;
+  background: var(--accent);
+  margin: 0 auto 3rem;
+}
+
+.hero-links {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.hero-links a {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  padding: 16px 48px;
+  border: 2px solid var(--border);
+  transition: background 0.1s, color 0.1s;
+}
+
+.hero-links a:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.hero-links a.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.hero-links a.filled:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.footer {
+  border-top: 2px solid var(--border);
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-copy {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-cta {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 0.6rem; }
+  .hero { padding: 80px 20px; }
+  .hero-title { font-size: clamp(4rem, 20vw, 12rem); }
+  .footer { flex-direction: column; align-items: flex-start; padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">TEMPLE OF IRON</a>
+  <div class="nav-links">
+    <a href="manifesto.html">MANIFESTO</a>
+    <a href="armory.html">ARMORY</a>
+    <a href="oath.html">OATH</a>
+    <a href="summons.html">SUMMONS</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1 class="hero-title">TEMPLE<br>OF<br><span style="color: var(--accent);">IRON</span></h1>
+  <div class="hero-accent"></div>
+  <p class="hero-sub">Not a gym. A temple. Not a website. A manifesto.</p>
+  <div class="hero-links">
+    <a href="manifesto.html" class="filled">ENTER THE TEMPLE</a>
+    <a href="armory.html">VIEW THE ARMORY</a>
+    <a href="oath.html">TAKE THE OATH</a>
+    <a href="summons.html">SUMMON US</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-brand">TEMPLE OF IRON</div>
+  <div class="footer-copy">2024 — ALL RIGHTS EARNED</div>
+  <a href="summons.html" class="footer-cta">SUMMON US →</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE OATH — TEMPLE OF IRON</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FF0000;
+  --muted: #666666;
+  --border: #FFFFFF;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.1s;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+.nav-links a.active { border-bottom-color: var(--accent); }
+
+/* GLITCH EFFECT */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--accent);
+  animation: glitch-1 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+  color: #00ffff;
+  animation: glitch-2 3s infinite linear alternate-reverse;
+}
+@keyframes glitch-1 {
+  0%, 92% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  93% { clip-path: inset(20% 0 40% 0); transform: translate(-6px, 2px); }
+  95% { clip-path: inset(60% 0 10% 0); transform: translate(6px, -1px); }
+  97% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%, 90% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  91% { clip-path: inset(40% 0 20% 0); transform: translate(4px, -2px); }
+  94% { clip-path: inset(5% 0 80% 0); transform: translate(-4px, 1px); }
+  96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, -1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+
+/* HEADER */
+.oath-header {
+  padding: 160px 40px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.oath-header h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4rem, 12vw, 13rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.oath-header h1 .line2 { color: var(--accent); }
+.oath-header h1 .line3 {
+  display: block;
+  font-size: 0.5em;
+}
+
+/* TIERS */
+.tiers {
+  padding: 0 40px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tier {
+  border: 2px solid var(--border);
+  margin: -1px;
+  padding: 48px 40px;
+  position: relative;
+}
+
+.tier.featured {
+  background: var(--accent);
+  border-color: var(--accent);
+  z-index: 1;
+}
+
+.tier.featured .tier-name,
+.tier.featured .tier-price,
+.tier.featured .tier-divider,
+.tier.featured .tier-features li {
+  color: var(--bg);
+}
+
+.tier.featured .tier-divider {
+  background: var(--bg);
+}
+
+.tier.featured .tier-features li::before {
+  color: var(--bg);
+}
+
+.tier.featured .tier-badge {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.tier-badge {
+  position: absolute;
+  top: 0;
+  right: 40px;
+  background: var(--accent);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+}
+
+.tier-name {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.tier-price {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 24px;
+}
+
+.tier-divider {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  margin-bottom: 24px;
+}
+
+.tier-features {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 32px;
+  margin-bottom: 32px;
+}
+
+.tier-features li {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--muted);
+  padding-left: 20px;
+  position: relative;
+}
+
+.tier-features li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.tier-btn {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  background: transparent;
+  border: 2px solid var(--border);
+  padding: 16px 48px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.tier-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tier.featured .tier-btn {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--bg);
+}
+
+.tier.featured .tier-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* COMPARISON TABLE */
+.comparison {
+  padding: 0 40px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.comparison-header {
+  margin-bottom: 40px;
+}
+
+.comparison-header h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 6vw, 5rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.comparison-header .red-line {
+  width: 120px;
+  height: 4px;
+  background: var(--accent);
+  margin-top: 16px;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid var(--border);
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.comparison-table th {
+  background: var(--bg);
+  font-family: 'Anton', sans-serif;
+  font-size: 0.85rem;
+}
+
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+  text-align: left;
+}
+
+.comparison-table .check {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.comparison-table .dash {
+  color: var(--muted);
+}
+
+/* FOOTER */
+.footer {
+  border-top: 2px solid var(--border);
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-copy {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-cta {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 0.6rem; }
+  .oath-header { padding: 120px 24px 60px; }
+  .tiers { padding: 0 20px 60px; }
+  .tier { padding: 32px 20px; }
+  .tier-features { grid-template-columns: 1fr; gap: 8px; }
+  .comparison { padding: 0 20px 60px; overflow-x: auto; }
+  .comparison-table { min-width: 600px; }
+  .footer { flex-direction: column; align-items: flex-start; padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">TEMPLE OF IRON</a>
+  <div class="nav-links">
+    <a href="index.html">HOME</a>
+    <a href="manifesto.html">MANIFESTO</a>
+    <a href="armory.html">ARMORY</a>
+    <a href="oath.html" class="active">OATH</a>
+    <a href="summons.html">SUMMONS</a>
+  </div>
+</nav>
+
+<header class="oath-header">
+  <h1>
+    <span class="line1 glitch" data-text="TAKE">TAKE</span>
+    <span class="line2">THE</span>
+    <span class="line3">OATH</span>
+  </h1>
+</header>
+
+<section class="tiers">
+
+  <div class="tier">
+    <div class="tier-name">IRON OATH</div>
+    <div class="tier-price">$39/mo</div>
+    <div class="tier-divider"></div>
+    <ul class="tier-features">
+      <li>Floor access</li>
+      <li>Lockers & showers</li>
+      <li>Free WiFi</li>
+      <li>Fitness assessment</li>
+      <li>2 guest passes/month</li>
+    </ul>
+    <a href="summons.html" class="tier-btn">SWORN →</a>
+  </div>
+
+  <div class="tier featured">
+    <div class="tier-badge">MOST SWORN</div>
+    <div class="tier-name">STEEL OATH</div>
+    <div class="tier-price">$79/mo</div>
+    <div class="tier-divider"></div>
+    <ul class="tier-features">
+      <li>Everything in Iron</li>
+      <li>Unlimited classes</li>
+      <li>Sauna & cold plunge</li>
+      <li>Body comp scan</li>
+      <li>Priority booking</li>
+      <li>Nutrition app</li>
+      <li>5 guest passes/month</li>
+    </ul>
+    <a href="summons.html" class="tier-btn">SWORN →</a>
+  </div>
+
+  <div class="tier">
+    <div class="tier-name">BLOOD OATH</div>
+    <div class="tier-price">$149/mo</div>
+    <div class="tier-divider"></div>
+    <ul class="tier-features">
+      <li>Everything in Steel</li>
+      <li>4 PT sessions/mo</li>
+      <li>Recovery zone</li>
+      <li>VIP parking</li>
+      <li>Member events</li>
+      <li>Unlimited guests</li>
+      <li>24/7 trainer chat</li>
+      <li>Custom meal plans</li>
+    </ul>
+    <a href="summons.html" class="tier-btn">SWORN →</a>
+  </div>
+
+</section>
+
+<section class="comparison">
+  <div class="comparison-header">
+    <h2>THE CODE</h2>
+    <div class="red-line"></div>
+  </div>
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>FEATURE</th>
+        <th>IRON</th>
+        <th>STEEL</th>
+        <th>BLOOD</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Gym Floor</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+      <tr><td>Group Classes</td><td class="dash">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+      <tr><td>Sauna</td><td class="dash">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+      <tr><td>Personal Trainer</td><td class="dash">—</td><td class="dash">—</td><td class="check">✓</td></tr>
+      <tr><td>Recovery Zone</td><td class="dash">—</td><td class="dash">—</td><td class="check">✓</td></tr>
+      <tr><td>Guest Passes</td><td>2</td><td>5</td><td>UNLIMITED</td></tr>
+      <tr><td>Nutrition Plan</td><td class="dash">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+      <tr><td>VIP Parking</td><td class="dash">—</td><td class="dash">—</td><td class="check">✓</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer class="footer">
+  <div class="footer-brand">TEMPLE OF IRON</div>
+  <div class="footer-copy">2024 — ALL RIGHTS EARNED</div>
+  <a href="summons.html" class="footer-cta">SUMMON US →</a>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Header entrance
+gsap.from('.oath-header h1', {
+  y: 60,
+  opacity: 0,
+  duration: 1,
+  ease: 'power4.out',
+  delay: 0.2
+});
+
+// Tiers — staggered scroll reveal
+gsap.from('.tier', {
+  scrollTrigger: {
+    trigger: '.tiers',
+    start: 'top 80%'
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.7,
+  stagger: 0.2,
+  ease: 'power3.out'
+});
+
+// Comparison header
+gsap.from('.comparison-header h2', {
+  scrollTrigger: {
+    trigger: '.comparison',
+    start: 'top 80%'
+  },
+  y: 40,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+
+gsap.from('.comparison-header .red-line', {
+  scrollTrigger: {
+    trigger: '.comparison',
+    start: 'top 80%'
+  },
+  scaleX: 0,
+  duration: 0.6,
+  delay: 0.2,
+  ease: 'power2.out',
+  transformOrigin: 'left center'
+});
+
+// Table rows — stagger
+gsap.from('.comparison-table tbody tr', {
+  scrollTrigger: {
+    trigger: '.comparison-table',
+    start: 'top 85%'
+  },
+  y: 20,
+  opacity: 0,
+  duration: 0.5,
+  stagger: 0.08,
+  ease: 'power2.out'
+});
+
+// Footer
+gsap.from('.footer', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%'
+  },
+  y: 40,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+</script>
+
+</body>
+</html>

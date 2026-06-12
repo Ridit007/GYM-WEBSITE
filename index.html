@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPLE OF IRON</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FF0000;
+  --muted: #666666;
+  --border: #FFFFFF;
+  --surface: #111111;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ============ NAV ============ */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 48px;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 36px; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+.nav-links a.active { border-bottom-color: var(--accent); }
+
+/* ============ GLITCH ============ */
+.glitch { position: relative; display: inline-block; }
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--accent);
+  animation: glitch-1 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+  color: #00ffff;
+  animation: glitch-2 3s infinite linear alternate-reverse;
+}
+@keyframes glitch-1 {
+  0%, 92% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  93% { clip-path: inset(20% 0 40% 0); transform: translate(-6px, 2px); }
+  95% { clip-path: inset(60% 0 10% 0); transform: translate(6px, -1px); }
+  97% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%, 90% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  91% { clip-path: inset(40% 0 20% 0); transform: translate(4px, -2px); }
+  94% { clip-path: inset(5% 0 80% 0); transform: translate(-4px, 1px); }
+  96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, -1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+
+/* ============ SECTION UTILS ============ */
+.section-pad { padding: 120px 48px; }
+.section-pad-lg { padding: 160px 48px; }
+.max-w { max-width: 1400px; margin: 0 auto; }
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.red-line {
+  width: 160px;
+  height: 3px;
+  background: var(--accent);
+  margin: 24px 0;
+}
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-bottom: 2px solid var(--border);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 140px 64px 80px;
+}
+
+.hero-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4rem, 10vw, 10rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  transform: rotate(-2deg);
+  margin-bottom: 32px;
+}
+
+.hero-title .accent { color: var(--accent); }
+
+.hero-tagline {
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 48px;
+  max-width: 400px;
+  line-height: 1.8;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  padding: 16px 40px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-primary:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.btn-outline {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg);
+  background: transparent;
+  border: 2px solid var(--border);
+  padding: 16px 40px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-outline:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.hero-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-photo-inner {
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.hero-photo-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(80%) contrast(1.2);
+}
+
+/* ============ STATS BAR ============ */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 2px solid var(--border);
+}
+
+.stat-cell {
+  padding: 56px 40px;
+  border-right: 2px solid var(--border);
+  text-align: center;
+}
+
+.stat-cell:last-child { border-right: none; }
+
+.stat-number {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.stat-number .accent { color: var(--accent); }
+
+.stat-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ============ ABOUT ============ */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  border-bottom: 2px solid var(--border);
+}
+
+.about-text {
+  padding: 100px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-text h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 32px;
+}
+
+.about-text p {
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: var(--muted);
+  margin-bottom: 20px;
+  max-width: 480px;
+}
+
+.about-photo {
+  background: var(--surface);
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.1);
+}
+
+/* ============ COACHES ============ */
+.coaches-header {
+  padding: 120px 48px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.coaches-header h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.coaches-grid {
+  padding: 0 48px 120px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.coach-card {
+  border: 2px solid var(--border);
+  margin: -1px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.coach-photo {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+
+.coach-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.15);
+  transition: filter 0.3s, transform 0.3s;
+}
+
+.coach-card:hover .coach-photo img {
+  filter: grayscale(0%) contrast(1.05);
+  transform: scale(1.05);
+}
+
+.hero-photo-inner img,
+.about-photo img,
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.15);
+  transition: filter 0.3s, transform 0.4s;
+}
+
+.gallery-item:hover img {
+  filter: grayscale(0%) contrast(1.1);
+  transform: scale(1.05);
+}
+
+.hero-photo-inner img {
+  filter: grayscale(80%) contrast(1.2);
+}
+
+.about-photo img {
+  filter: grayscale(100%) contrast(1.1);
+}
+
+.coach-info {
+  padding: 28px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.coach-specialty {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.coach-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.coach-bio {
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--muted);
+  flex: 1;
+}
+
+.coach-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.credential {
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+
+/* ============ CLASSES ============ */
+.classes {
+  background: var(--surface);
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+}
+
+.classes-header {
+  padding: 120px 48px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.classes-header h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.classes-grid {
+  padding: 0 48px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+.class-card {
+  border: 2px solid var(--border);
+  margin: -1px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.15s;
+}
+
+.class-card:hover {
+  background: var(--bg);
+}
+
+.class-time {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.class-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.class-desc {
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.class-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+.class-coach {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.class-intensity {
+  display: inline-block;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ============ GALLERY ============ */
+.gallery-header {
+  padding: 120px 48px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.gallery-header h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.gallery-grid {
+  padding: 0 48px 120px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0;
+}
+
+.gallery-item {
+  border: 2px solid var(--border);
+  margin: -1px;
+  aspect-ratio: 4/3;
+  background: var(--surface);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+
+.gallery-item:hover {
+  border-color: var(--accent);
+}
+
+.gallery-item.wide {
+  grid-column: span 2;
+  aspect-ratio: 8/3;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.15);
+  transition: filter 0.3s, transform 0.4s;
+}
+
+.gallery-item:hover img {
+  filter: grayscale(0%) contrast(1.1);
+  transform: scale(1.05);
+}
+
+/* ============ REVIEWS ============ */
+.reviews {
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.reviews-header {
+  padding: 120px 48px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.reviews-header h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.reviews-grid {
+  padding: 0 48px 120px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+.review-card {
+  border: 2px solid var(--border);
+  margin: -1px;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-stars {
+  color: var(--accent);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+}
+
+.review-text {
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: var(--fg);
+  margin-bottom: 24px;
+  flex: 1;
+  font-style: italic;
+}
+
+.review-author {
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding-top: 20px;
+}
+
+.review-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.review-detail {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ============ MEMBERSHIP PREVIEW ============ */
+.membership {
+  padding: 160px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.membership h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+
+.membership .subtitle {
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  margin-bottom: 64px;
+}
+
+.tiers-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  text-align: left;
+}
+
+.tier-preview {
+  border: 2px solid var(--border);
+  margin: -1px;
+  padding: 48px 36px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.tier-preview.featured {
+  background: var(--accent);
+  border-color: var(--accent);
+  z-index: 1;
+}
+
+.tier-preview.featured .tier-name,
+.tier-preview.featured .tier-price,
+.tier-preview.featured .tier-features li {
+  color: var(--bg);
+}
+
+.tier-preview.featured .tier-features li::before {
+  color: var(--bg);
+}
+
+.tier-preview.featured .tier-badge {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.tier-badge {
+  position: absolute;
+  top: 0; right: 36px;
+  background: var(--accent);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+}
+
+.tier-name {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.tier-price {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 24px;
+}
+
+.tier-divider {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  margin-bottom: 24px;
+}
+
+.tier-preview.featured .tier-divider {
+  background: var(--bg);
+}
+
+.tier-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 32px;
+  flex: 1;
+}
+
+.tier-features li {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+  padding-left: 18px;
+  position: relative;
+}
+
+.tier-features li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.tier-btn {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg);
+  background: transparent;
+  border: 2px solid var(--border);
+  padding: 14px 36px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tier-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tier-preview.featured .tier-btn {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--bg);
+}
+
+.tier-preview.featured .tier-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ============ CTA BLOCK ============ */
+.cta-block {
+  background: var(--accent);
+  padding: 140px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cta-block h2 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--bg);
+  letter-spacing: 0.02em;
+  margin-bottom: 48px;
+}
+
+.cta-block .cta-btn {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--bg);
+  padding: 20px 56px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cta-block .cta-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ============ SCHEDULE STRIP ============ */
+.schedule-strip {
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  overflow: hidden;
+}
+
+.schedule-inner {
+  display: flex;
+  animation: scroll-left 30s linear infinite;
+}
+
+@keyframes scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.schedule-item {
+  flex-shrink: 0;
+  padding: 24px 48px;
+  border-right: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  white-space: nowrap;
+}
+
+.schedule-time {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+.schedule-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ============ FOOTER ============ */
+.footer {
+  border-top: 2px solid var(--border);
+  padding: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-copy {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-cta {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+  .coaches-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-item.wide { grid-column: span 2; }
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 0.6rem; }
+
+  .hero { grid-template-columns: 1fr; }
+  .hero-text { padding: 120px 24px 60px; }
+  .hero-photo { min-height: 50vh; }
+
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .stat-cell:nth-child(2) { border-right: none; }
+  .stat-cell { border-bottom: 2px solid var(--border); }
+
+  .about { grid-template-columns: 1fr; }
+  .about-text { padding: 80px 24px; }
+  .about-photo { min-height: 350px; }
+
+  .coaches-grid { grid-template-columns: 1fr; }
+  .classes-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-item.wide { grid-column: span 1; aspect-ratio: 4/3; }
+
+  .reviews-grid { grid-template-columns: 1fr; }
+  .tiers-preview { grid-template-columns: 1fr; }
+
+  .section-pad { padding: 80px 24px; }
+  .section-pad-lg { padding: 100px 24px; }
+  .coaches-header, .classes-header, .gallery-header, .reviews-header { padding: 80px 24px 40px; }
+  .membership { padding: 100px 24px; }
+
+  .footer { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-brand">TEMPLE OF IRON</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">HOME</a>
+    <a href="manifesto.html">MANIFESTO</a>
+    <a href="armory.html">ARMORY</a>
+    <a href="oath.html">OATH</a>
+    <a href="summons.html">SUMMONS</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <h1 class="hero-title">
+      TEMPLE<br>OF <span class="accent glitch" data-text="IRON">IRON</span>
+    </h1>
+    <p class="hero-tagline">Not a gym. A temple. Where weakness goes to die. Steel City's most uncompromising training ground.</p>
+    <div class="hero-ctas">
+      <a href="oath.html" class="btn-primary">TAKE THE OATH</a>
+      <a href="manifesto.html" class="btn-outline">OUR MANIFESTO</a>
+    </div>
+  </div>
+  <div class="hero-photo">
+    <div class="hero-photo-inner">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=1400&fit=crop" alt="Temple of Iron main training floor with power racks and barbells">
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-cell">
+    <div class="stat-number">500<span class="accent">+</span></div>
+    <div class="stat-label">Active Members</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-number">24<span class="accent">/</span>7</div>
+    <div class="stat-label">Open Always</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-number">12<span class="accent">K</span></div>
+    <div class="stat-label">Sq Ft of Iron</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-number">45<span class="accent">+</span></div>
+    <div class="stat-label">Weekly Classes</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about">
+  <div class="about-text">
+    <div class="section-label">EST. 2024 — STEEL CITY, SC</div>
+    <h2>BUILT ON DISCIPLINE, NOT TRENDS</h2>
+    <div class="red-line"></div>
+    <p>Temple of Iron was forged from a single belief: that real strength is earned, not marketed. No neon lights. No smoothie bar. No influencer corners. Just steel, chalk, and the relentless pursuit of something harder than yesterday.</p>
+    <p>Our 12,000 sq ft facility houses competition-grade equipment from Rogue, Eleiko, and Sorinex — the same iron used by Olympic athletes and professional teams. Every rack, every plate, every barbell was chosen for one reason: it works.</p>
+    <p>We don't do contracts. We don't do sales pitches. You walk in, you train, you earn your place. That's the oath.</p>
+  </div>
+  <div class="about-photo">
+    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1000&h=800&fit=crop" alt="Coach Marcus Cole guiding athlete through heavy squat">
+  </div>
+</section>
+
+<!-- COACHES -->
+<div class="coaches-header">
+  <div class="section-label">THE COACHES</div>
+  <h2>WHO FORGED YOU</h2>
+  <div class="red-line"></div>
+</div>
+
+<div class="coaches-grid">
+  <div class="coach-card">
+    <div class="coach-photo">
+      <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=600&h=800&fit=crop" alt="Coach Marcus Cole — Strength and Conditioning specialist" loading="lazy">
+    </div>
+    <div class="coach-info">
+      <div class="coach-specialty">STRENGTH & CONDITIONING</div>
+      <div class="coach-name">MARCUS COLE</div>
+      <div class="coach-bio">15 years coaching elite athletes. Former S&C coach for the Carolina Panthers. CSCS certified. Specializes in powerlifting programming and athletic performance. His athletes have collectively Squat over 1 million pounds.</div>
+      <div class="coach-creds">
+        <span class="credential">CSCS</span>
+        <span class="credential">USAW</span>
+        <span class="credential">FMS</span>
+        <span class="credential">EXOS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-photo">
+      <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=600&h=800&fit=crop" alt="Coach Elena Vasquez — Olympic Lifting specialist" loading="lazy">
+    </div>
+    <div class="coach-info">
+      <div class="coach-specialty">OLYMPIC LIFTING</div>
+      <div class="coach-name">ELENA VASQUEZ</div>
+      <div class="coach-bio">3x national weightlifting champion. USAW Level 2 coach. Specializes in snatch and clean & jerk technique. Her athletes compete at international level including Pan American qualifiers. Published researcher in biomechanics of Olympic lifts.</div>
+      <div class="coach-creds">
+        <span class="credential">USAW-L2</span>
+        <span class="credential">NSCA</span>
+        <span class="credential">BIOMECHANICS MS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-photo">
+      <img src="https://images.unsplash.com/photo-1549476464-37392f717541?w=600&h=800&fit=crop" alt="Coach Darius Thompson — Boxing and MMA specialist" loading="lazy">
+    </div>
+    <div class="coach-info">
+      <div class="coach-specialty">BOXING & MMA</div>
+      <div class="coach-name">DARIUS THOMPSON</div>
+      <div class="coach-bio">Former professional boxer, 22-3 record with 15 KOs. USA Boxing certified coach. Trains both competitive fighters and fitness athletes. His conditioning sessions are legendary — and brutal. 10 years in the ring.</div>
+      <div class="coach-creds">
+        <span class="credential">USA BOXING</span>
+        <span class="credential">CPT</span>
+        <span class="credential">TRX</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-photo">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&h=800&fit=crop" alt="Coach Sarah Chen — Mobility and Recovery specialist" loading="lazy">
+    </div>
+    <div class="coach-info">
+      <div class="coach-specialty">MOBILITY & RECOVERY</div>
+      <div class="coach-name">SARAH CHEN</div>
+      <div class="coach-bio">Doctor of Physical Therapy. SFMA and ART certified. Bridges the gap between performance and longevity. Keeps our members training pain-free year round. Former physical therapist for the Charlotte Hornets G-League affiliate.</div>
+      <div class="coach-creds">
+        <span class="credential">DPT</span>
+        <span class="credential">SFMA</span>
+        <span class="credential">ART</span>
+        <span class="credential">FRC</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLASSES -->
+<section class="classes">
+  <div class="classes-header">
+    <div class="section-label">WEEKLY SCHEDULE</div>
+    <h2>FORGED IN GROUPS</h2>
+    <div class="red-line"></div>
+  </div>
+
+  <div class="classes-grid">
+    <div class="class-card">
+      <div class="class-time">MON / WED / FRI — 06:00</div>
+      <div class="class-name">IRON HOUR</div>
+      <div class="class-desc">Compound lifts, progressive overload, no music, no distractions. Barbell back squat, bench press, deadlift, overhead press. Pure strength.</div>
+      <div class="class-meta">
+        <span class="class-coach">MARCUS COLE</span>
+        <span class="class-intensity">BRUTAL</span>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-time">TUE / THU — 07:00</div>
+      <div class="class-name">OLYMPIC TECHNIQUE</div>
+      <div class="class-desc">Snatch, clean & jerk, and accessories. Break down each phase of the lifts with precision coaching. All levels welcome.</div>
+      <div class="class-meta">
+        <span class="class-coach">ELENA VASQUEZ</span>
+        <span class="class-intensity">MODERATE</span>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-time">MON / WED / FRI — 12:00</div>
+      <div class="class-name">COMBAT CONDITIONING</div>
+      <div class="class-desc">Heavy bag work, mitt drills, bodyweight circuits. Boxing fundamentals paired with metabolic conditioning. Bring gloves.</div>
+      <div class="class-meta">
+        <span class="class-coach">DARIUS THOMPSON</span>
+        <span class="class-intensity">BRUTAL</span>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-time">TUE / THU — 18:00</div>
+      <div class="class-name">POWER LIFTING CLUB</div>
+      <div class="class-desc">Squat, bench, deadlift — competition format. Peaking cycles, mock meets, and technique refinement for serious lifters.</div>
+      <div class="class-meta">
+        <span class="class-coach">MARCUS COLE</span>
+        <span class="class-intensity">HEAVY</span>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-time">SAT — 09:00</div>
+      <div class="class-name">RECOVERY & MOBILITY</div>
+      <div class="class-desc">Movement screening, soft tissue work, joint mobility. The session that keeps you training when everyone else is injured.</div>
+      <div class="class-meta">
+        <span class="class-coach">SARAH CHEN</span>
+        <span class="class-intensity">ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="class-card">
+      <div class="class-time">DAILY — 17:00</div>
+      <div class="class-name">OPEN IRON</div>
+      <div class="class-desc">No coach, no structure — just the floor, the weights, and the members who refuse to miss. The heart of Temple of Iron.</div>
+      <div class="class-meta">
+        <span class="class-coach">OPEN FLOOR</span>
+        <span class="class-intensity">YOUR PACE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE STRIP -->
+<div class="schedule-strip">
+  <div class="schedule-inner">
+    <div class="schedule-item"><span class="schedule-time">06:00</span><span class="schedule-name">IRON HOUR</span></div>
+    <div class="schedule-item"><span class="schedule-time">07:00</span><span class="schedule-name">OLYMPIC TECHNIQUE</span></div>
+    <div class="schedule-item"><span class="schedule-time">09:00</span><span class="schedule-name">OPEN IRON</span></div>
+    <div class="schedule-item"><span class="schedule-time">12:00</span><span class="schedule-name">COMBAT CONDITIONING</span></div>
+    <div class="schedule-item"><span class="schedule-time">17:00</span><span class="schedule-name">OPEN IRON</span></div>
+    <div class="schedule-item"><span class="schedule-time">18:00</span><span class="schedule-name">POWER LIFTING CLUB</span></div>
+    <div class="schedule-item"><span class="schedule-time">06:00</span><span class="schedule-name">IRON HOUR</span></div>
+    <div class="schedule-item"><span class="schedule-time">07:00</span><span class="schedule-name">OLYMPIC TECHNIQUE</span></div>
+    <div class="schedule-item"><span class="schedule-time">09:00</span><span class="schedule-name">OPEN IRON</span></div>
+    <div class="schedule-item"><span class="schedule-time">12:00</span><span class="schedule-name">COMBAT CONDITIONING</span></div>
+    <div class="schedule-item"><span class="schedule-time">17:00</span><span class="schedule-name">OPEN IRON</span></div>
+    <div class="schedule-item"><span class="schedule-time">18:00</span><span class="schedule-name">POWER LIFTING CLUB</span></div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-header">
+  <div class="section-label">THE FLOOR</div>
+  <h2>WITNESS THE IRON</h2>
+  <div class="red-line"></div>
+</div>
+
+<div class="gallery-grid">
+  <div class="gallery-item wide">
+    <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=1400&h=600&fit=crop" alt="Main training floor — rows of power racks and barbells" loading="lazy">
+  </div>
+  <div class="gallery-item">
+    <img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=700&h=525&fit=crop" alt="Eleiko competition plates stacked on barbell" loading="lazy">
+  </div>
+  <div class="gallery-item">
+    <img src="https://images.unsplash.com/photo-1590487988256-9e0879b59ea3?w=700&h=525&fit=crop" alt="Deadlift platform with chalk dust — dramatic lighting" loading="lazy">
+  </div>
+  <div class="gallery-item">
+    <img src="https://images.unsplash.com/photo-1549476464-37392f717541?w=700&h=525&fit=crop" alt="Boxing ring corner — heavy bag and wraps" loading="lazy">
+  </div>
+  <div class="gallery-item">
+    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&h=525&fit=crop" alt="Rogue rack row — industrial steel aesthetic" loading="lazy">
+  </div>
+  <div class="gallery-item wide">
+    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1400&h=600&fit=crop" alt="Members in heavy squat session — raw training moment" loading="lazy">
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section class="reviews">
+  <div class="reviews-header">
+    <div class="section-label">MEMBER TESTIMONIALS</div>
+    <h2>EARNED, NOT GIVEN</h2>
+    <div class="red-line"></div>
+  </div>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"I've trained at 15+ gyms across the country. Temple of Iron is the first one that felt real. No plastic, no pretense — just iron and people who actually want to get stronger."</div>
+      <div class="review-author">
+        <div class="review-name">JAMES RATLIFF</div>
+        <div class="review-detail">MEMBER SINCE 2024 — POWERLIFTER</div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"Marcus's coaching took my squat from 315 to 405 in 6 months. The man knows programming inside and out. The facility matches the coaching — world class equipment, zero fluff."</div>
+      <div class="review-author">
+        <div class="review-name">TONY DELUCA</div>
+        <div class="review-detail">MEMBER SINCE 2024 — CROSSFIT</div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"The 24/7 access changed everything. I train at 5am before my shift. The place is always clean, always stocked, and the other members respect the space. This is what a gym should be."</div>
+      <div class="review-author">
+        <div class="review-name">KAYLA MORRISON</div>
+        <div class="review-detail">MEMBER SINCE 2024 — OLYMPIC LIFTING</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBERSHIP PREVIEW -->
+<section class="membership">
+  <div class="section-label">CHOOSE YOUR OATH</div>
+  <h2>MEMBERSHIP TIERS</h2>
+  <p class="subtitle">No contracts. No initiation fees. Cancel anytime.</p>
+
+  <div class="tiers-preview">
+    <div class="tier-preview">
+      <div class="tier-name">IRON OATH</div>
+      <div class="tier-price">$39/mo</div>
+      <div class="tier-divider"></div>
+      <ul class="tier-features">
+        <li>Full floor access</li>
+        <li>Lockers & showers</li>
+        <li>Free WiFi</li>
+        <li>Fitness assessment</li>
+        <li>2 guest passes per month</li>
+      </ul>
+      <a href="oath.html" class="tier-btn">VIEW TIERS →</a>
+    </div>
+
+    <div class="tier-preview featured">
+      <div class="tier-badge">MOST SWORN</div>
+      <div class="tier-name">STEEL OATH</div>
+      <div class="tier-price">$79/mo</div>
+      <div class="tier-divider"></div>
+      <ul class="tier-features">
+        <li>Everything in Iron</li>
+        <li>Unlimited classes</li>
+        <li>Sauna & cold plunge</li>
+        <li>Body comp scan monthly</li>
+        <li>Priority booking</li>
+        <li>Nutrition app access</li>
+        <li>5 guest passes per month</li>
+      </ul>
+      <a href="oath.html" class="tier-btn">VIEW TIERS →</a>
+    </div>
+
+    <div class="tier-preview">
+      <div class="tier-name">BLOOD OATH</div>
+      <div class="tier-price">$149/mo</div>
+      <div class="tier-divider"></div>
+      <ul class="tier-features">
+        <li>Everything in Steel</li>
+        <li>4 PT sessions per month</li>
+        <li>Recovery zone access</li>
+        <li>VIP parking</li>
+        <li>Member-only events</li>
+        <li>Unlimited guest passes</li>
+        <li>24/7 trainer chat</li>
+        <li>Custom meal plans</li>
+      </ul>
+      <a href="oath.html" class="tier-btn">VIEW TIERS →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-block">
+  <h2>JOIN<br>OR<br>DIE</h2>
+  <a href="oath.html" class="cta-btn">TAKE THE OATH</a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">TEMPLE OF IRON</div>
+  <div class="footer-copy">2024 — ALL RIGHTS EARNED</div>
+  <a href="summons.html" class="footer-cta">SUMMON US →</a>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.from('.hero-title', {
+  y: 80,
+  opacity: 0,
+  duration: 1,
+  ease: 'power4.out',
+  delay: 0.2
+});
+
+gsap.from('.hero-tagline', {
+  y: 30,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out',
+  delay: 0.6
+});
+
+gsap.from('.hero-ctas a', {
+  y: 30,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.12,
+  ease: 'power3.out',
+  delay: 0.9
+});
+
+gsap.from('.hero-photo-inner', {
+  scale: 1.1,
+  opacity: 0,
+  duration: 1.2,
+  ease: 'power3.out',
+  delay: 0.3
+});
+
+// Stats bar
+gsap.from('.stat-cell', {
+  scrollTrigger: {
+    trigger: '.stats-bar',
+    start: 'top 90%'
+  },
+  y: 30,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.1,
+  ease: 'power3.out'
+});
+
+// About
+gsap.from('.about-text h2', {
+  scrollTrigger: {
+    trigger: '.about',
+    start: 'top 80%'
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power4.out'
+});
+
+gsap.from('.about-text p', {
+  scrollTrigger: {
+    trigger: '.about',
+    start: 'top 75%'
+  },
+  y: 30,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.15,
+  ease: 'power3.out'
+});
+
+gsap.from('.about-photo', {
+  scrollTrigger: {
+    trigger: '.about',
+    start: 'top 80%'
+  },
+  scale: 1.05,
+  opacity: 0,
+  duration: 1,
+  ease: 'power3.out'
+});
+
+// Coaches
+gsap.from('.coach-card', {
+  scrollTrigger: {
+    trigger: '.coaches-grid',
+    start: 'top 80%'
+  },
+  y: 60,
+  opacity: 0,
+  duration: 0.7,
+  stagger: 0.12,
+  ease: 'power3.out'
+});
+
+// Classes
+gsap.from('.class-card', {
+  scrollTrigger: {
+    trigger: '.classes-grid',
+    start: 'top 80%'
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.1,
+  ease: 'power3.out'
+});
+
+// Gallery
+gsap.from('.gallery-item', {
+  scrollTrigger: {
+    trigger: '.gallery-grid',
+    start: 'top 80%'
+  },
+  y: 40,
+  opacity: 0,
+  duration: 0.6,
+  stagger: {
+    each: 0.08,
+    grid: 'auto',
+    from: 'start'
+  },
+  ease: 'power3.out'
+});
+
+// Reviews
+gsap.from('.review-card', {
+  scrollTrigger: {
+    trigger: '.reviews-grid',
+    start: 'top 80%'
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.7,
+  stagger: 0.15,
+  ease: 'power3.out'
+});
+
+// Tiers
+gsap.from('.tier-preview', {
+  scrollTrigger: {
+    trigger: '.tiers-preview',
+    start: 'top 80%'
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.7,
+  stagger: 0.15,
+  ease: 'power3.out'
+});
+
+// CTA block
+gsap.from('.cta-block h2', {
+  scrollTrigger: {
+    trigger: '.cta-block',
+    start: 'top 75%'
+  },
+  scale: 0.85,
+  opacity: 0,
+  duration: 1,
+  ease: 'power4.out'
+});
+
+gsap.from('.cta-block .cta-btn', {
+  scrollTrigger: {
+    trigger: '.cta-block',
+    start: 'top 75%'
+  },
+  y: 30,
+  opacity: 0,
+  duration: 0.6,
+  delay: 0.3,
+  ease: 'power3.out'
+});
+
+// Footer
+gsap.from('.footer', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 95%'
+  },
+  y: 30,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SUMMONS — TEMPLE OF IRON</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FF0000;
+  --muted: #666666;
+  --border: #FFFFFF;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.1s;
+}
+.nav-links a:hover { border-bottom-color: var(--accent); }
+.nav-links a.active { border-bottom-color: var(--accent); }
+
+/* GLITCH EFFECT */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--accent);
+  animation: glitch-1 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+  color: #00ffff;
+  animation: glitch-2 3s infinite linear alternate-reverse;
+}
+@keyframes glitch-1 {
+  0%, 92% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  93% { clip-path: inset(20% 0 40% 0); transform: translate(-6px, 2px); }
+  95% { clip-path: inset(60% 0 10% 0); transform: translate(6px, -1px); }
+  97% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%, 90% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  91% { clip-path: inset(40% 0 20% 0); transform: translate(4px, -2px); }
+  94% { clip-path: inset(5% 0 80% 0); transform: translate(-4px, 1px); }
+  96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, -1px); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+
+/* HEADER */
+.summons-header {
+  padding: 160px 40px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.summons-header h1 {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4rem, 11vw, 10rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.summons-header .red-line {
+  width: 200px;
+  height: 4px;
+  background: var(--accent);
+  margin: 24px 0;
+}
+
+/* SPLIT LAYOUT */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 70vh;
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+}
+
+.split-left {
+  border-right: 2px solid var(--border);
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.split-right {
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 32px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.95rem;
+  padding: 14px 0;
+  outline: none;
+  transition: border-color 0.1s;
+  letter-spacing: 0.03em;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-bottom-color: var(--accent);
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-btn {
+  display: inline-block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  padding: 18px 48px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.1s, color 0.1s;
+}
+
+.form-btn:hover {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* CONTACT INFO */
+.info-block {
+  padding-bottom: 32px;
+  border-bottom: 2px solid var(--border);
+}
+
+.info-block:last-child { border-bottom: none; }
+
+.info-icon {
+  font-size: 1.5rem;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.info-label {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.info-value strong {
+  color: var(--fg);
+}
+
+/* FOOTER */
+.footer {
+  border-top: 2px solid var(--border);
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-copy {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-cta {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 0.6rem; }
+  .summons-header { padding: 120px 24px 60px; }
+  .split { grid-template-columns: 1fr; }
+  .split-left { border-right: none; border-bottom: 2px solid var(--border); padding: 40px 24px; }
+  .split-right { padding: 40px 24px; }
+  .footer { flex-direction: column; align-items: flex-start; padding: 30px 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">TEMPLE OF IRON</a>
+  <div class="nav-links">
+    <a href="index.html">HOME</a>
+    <a href="manifesto.html">MANIFESTO</a>
+    <a href="armory.html">ARMORY</a>
+    <a href="oath.html">OATH</a>
+    <a href="summons.html" class="active">SUMMONS</a>
+  </div>
+</nav>
+
+<header class="summons-header">
+  <h1 class="glitch" data-text="SUMMON US">SUMMON<br>US</h1>
+  <div class="red-line"></div>
+</header>
+
+<section class="split">
+  <div class="split-left">
+    <form id="summonsForm">
+      <div class="form-group">
+        <label for="name">YOUR NAME</label>
+        <input type="text" id="name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">YOUR EMAIL</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="message">YOUR MESSAGE</label>
+        <textarea id="message" name="message" required></textarea>
+      </div>
+      <button type="submit" class="form-btn">SEND THE SUMMONS</button>
+    </form>
+  </div>
+  <div class="split-right">
+    <div class="info-block">
+      <div class="info-icon">→</div>
+      <div class="info-label">ADDRESS</div>
+      <div class="info-value">
+        <strong>123 IRON STREET</strong><br>
+        STEEL CITY, SC 29401
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">→</div>
+      <div class="info-label">PHONE</div>
+      <div class="info-value">
+        <strong>+1 (555) 4766</strong>
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">→</div>
+      <div class="info-label">HOURS</div>
+      <div class="info-value">
+        <strong>24/7/365</strong><br>
+        NO DAYS OFF
+      </div>
+    </div>
+    <div class="info-block">
+      <div class="info-icon">→</div>
+      <div class="info-label">FOLLOW</div>
+      <div class="info-value">
+        <strong>@TEMPLEOFIRON</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-brand">TEMPLE OF IRON</div>
+  <div class="footer-copy">2024 — ALL RIGHTS EARNED</div>
+  <a href="index.html" class="footer-cta">RETURN TO TEMPLE →</a>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Header entrance
+gsap.from('.summons-header h1', {
+  y: 60,
+  opacity: 0,
+  duration: 1,
+  ease: 'power4.out',
+  delay: 0.2
+});
+
+gsap.from('.summons-header .red-line', {
+  scaleX: 0,
+  duration: 0.6,
+  ease: 'power2.out',
+  delay: 0.7,
+  transformOrigin: 'left center'
+});
+
+// Form fields — stagger
+gsap.from('.form-group', {
+  scrollTrigger: {
+    trigger: '.split-left',
+    start: 'top 75%'
+  },
+  y: 30,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.12,
+  ease: 'power3.out'
+});
+
+gsap.from('.form-btn', {
+  scrollTrigger: {
+    trigger: '.split-left',
+    start: 'top 75%'
+  },
+  y: 20,
+  opacity: 0,
+  duration: 0.6,
+  delay: 0.5,
+  ease: 'power3.out'
+});
+
+// Info blocks — stagger
+gsap.from('.info-block', {
+  scrollTrigger: {
+    trigger: '.split-right',
+    start: 'top 75%'
+  },
+  x: 40,
+  opacity: 0,
+  duration: 0.6,
+  stagger: 0.15,
+  ease: 'power3.out'
+});
+
+// Footer
+gsap.from('.footer', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%'
+  },
+  y: 40,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+
+// Form handler
+(function() {
+  const form = document.getElementById('summonsForm');
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = form.querySelector('.form-btn');
+    btn.textContent = 'SUMMONS SENT';
+    btn.style.background = 'var(--fg)';
+    btn.style.color = 'var(--bg)';
+    btn.style.borderColor = 'var(--fg)';
+    setTimeout(() => {
+      btn.textContent = 'SEND THE SUMMONS';
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+      form.reset();
+    }, 3000);
+  });
+})();
+</script>
+
+</body>
+</html>
